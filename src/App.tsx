@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Heart, 
@@ -15,7 +15,9 @@ import {
   Instagram,
   Smartphone,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 
 // --- Components ---
@@ -35,6 +37,33 @@ const Section = ({ children, className = "" }: { children: React.ReactNode; clas
 export default function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Initialize and manage audio
+  useEffect(() => {
+    audioRef.current = new Audio('https://www.image2url.com/r2/default/audio/1777532350142-843166f7-08f3-4c84-a5b3-44209be318dd.mp3');
+    audioRef.current.loop = true;
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Sync isPlaying and isMuted state with audio element
+  useEffect(() => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play().catch(err => console.log("Audio play blocked:", err));
+      } else {
+        audioRef.current.pause();
+      }
+      audioRef.current.muted = isMuted;
+    }
+  }, [isPlaying, isMuted]);
 
   // Handle "Tap to Open"
   const handleOpen = () => {
@@ -43,12 +72,41 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCF9F3] text-[#1F2937] font-sans overflow-x-hidden selection:bg-[#7C2D12]/10">
+    <div className={`min-h-screen ${isOpen ? 'bg-[#1A0F0B] text-amber-100' : 'bg-[#FCF9F3] text-[#1F2937]'} font-sans transition-colors duration-1000 overflow-x-hidden selection:bg-[#7C2D12]/10`}>
       
-      {/* 1. Splash Screen / Envelope (Splitted Opening Animation) */}
+      {/* 1. Splash Screen / Envelope (Premium Light Opening) */}
       <AnimatePresence>
         {!isOpen && (
-          <div className="fixed inset-0 z-50 overflow-hidden select-none bg-white">
+          <div className="fixed inset-0 z-50 overflow-hidden select-none bg-[#FAF7F2]">
+            {/* Ambient Background Glow */}
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-100/50 via-transparent to-transparent" />
+            
+            {/* Animated Light Particles */}
+            <div className="absolute inset-0">
+              {[...Array(30)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ 
+                    x: Math.random() * 100 + "%", 
+                    y: Math.random() * 100 + "%",
+                    opacity: Math.random() * 0.4 + 0.1,
+                    scale: Math.random() * 0.5 + 0.5
+                  }}
+                  animate={{ 
+                    y: [null, "-20%", "120%"],
+                    opacity: [0.1, 0.4, 0.1]
+                  }}
+                  transition={{ 
+                    duration: Math.random() * 10 + 10, 
+                    repeat: Infinity, 
+                    ease: "linear",
+                    delay: Math.random() * -20
+                  }}
+                  className="absolute w-1 h-1 bg-amber-600/20 rounded-full blur-[1px]"
+                />
+              ))}
+            </div>
+
             {/* SVG ClipPath Definitions */}
             <svg className="absolute w-0 h-0" aria-hidden="true">
               <defs>
@@ -66,16 +124,22 @@ export default function App() {
               key="top-curtain"
               initial={{ y: 0 }}
               exit={{ y: '-100%' }}
-              transition={{ duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
+              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1] }}
               className="absolute top-0 left-0 w-full h-[50.1%] z-10 flex flex-col items-center justify-center pt-24"
             >
               <motion.div 
                 initial={{ scaleX: 2, opacity: 0 }}
                 animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
-                className="absolute inset-0" 
-                style={{ clipPath: 'url(#hourglassTop)', backgroundColor: '#4D342E' }}
+                transition={{ duration: 1.8, ease: "easeOut" }}
+                className="absolute inset-0 shadow-[0_5px_20px_rgba(0,0,0,0.05)]" 
+                style={{ 
+                  clipPath: 'url(#hourglassTop)', 
+                  background: 'linear-gradient(180deg, #F3E5D8 0%, #FAF7F2 100%)' 
+                }}
               />
+              <div className="relative z-20 flex flex-col items-center mb-24 opacity-30">
+                <span className="text-7xl font-serif text-[#7C2D12]">ॐ</span>
+              </div>
             </motion.div>
 
             {/* Bottom curtain */}
@@ -83,26 +147,29 @@ export default function App() {
               key="bottom-curtain"
               initial={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
+              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1] }}
               className="absolute bottom-0 left-0 w-full h-[50.1%] z-10 flex flex-col items-center justify-center pb-24"
             >
               <motion.div 
                 initial={{ scaleX: 2, opacity: 0 }}
                 animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
-                className="absolute inset-0" 
-                style={{ clipPath: 'url(#hourglassBottom)', backgroundColor: '#4D342E' }}
+                transition={{ duration: 1.8, ease: "easeOut" }}
+                className="absolute inset-0 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]" 
+                style={{ 
+                  clipPath: 'url(#hourglassBottom)', 
+                  background: 'linear-gradient(0deg, #F3E5D8 0%, #FAF7F2 100%)' 
+                }}
               />
               
-              {/* Symmetrical Icons - Exactly as up icon */}
+              {/* Symmetrical Icons */}
               <div className="relative z-20 flex flex-col items-center -mt-80">
-                <span className="text-6xl font-serif text-white">ॐ</span>
-                <p className="text-[10px] uppercase tracking-[0.4em] text-white mt-3 font-bold">|| ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ||</p>
+                <span className="text-6xl font-serif text-[#7C2D12] drop-shadow-sm">ॐ</span>
+                <p className="text-[11px] uppercase tracking-[0.5em] text-[#7C2D12]/70 mt-4 font-bold drop-shadow-sm">|| ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ||</p>
               </div>
 
               <div className="relative mt-auto flex flex-col items-center w-full z-20 pt-20">
-                <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/50 mb-2">An Invite Crafted By</p>
-                <h1 className="text-2xl font-serif italic text-white/40">Aamantran</h1>
+                <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-gray-400 mb-2">An Invite Crafted By</p>
+                <h1 className="text-2xl font-serif italic text-gray-300">Aamantran</h1>
               </div>
             </motion.div>
 
@@ -123,34 +190,101 @@ export default function App() {
                 onClick={handleOpen}
                 className="group relative flex items-center justify-center"
               >
-                <div className="relative w-36 h-36 md:w-48 md:h-48 flex items-center justify-center cursor-pointer transition-transform duration-300">
+                <div className="relative w-40 h-40 md:w-52 md:h-52 flex items-center justify-center cursor-pointer transition-transform duration-300">
                   <img 
                     src="https://www.image2url.com/r2/default/images/1777476682857-b3a59af6-eb50-49f5-9d47-3d936b658942.png" 
                     alt="Tap to Open" 
-                    className="w-full h-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
+                    className="w-full h-full object-contain drop-shadow-[0_10px_35px_rgba(124,45,18,0.25)]"
                     referrerPolicy="no-referrer"
                   />
                 </div>
                 {/* Pulse animations */}
                 <motion.div 
-                  animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.1, 0.3] }}
+                  animate={{ scale: [1, 1.4, 1], opacity: [0.3, 0, 0.3] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0 bg-[#7C2D12] rounded-full -z-10 blur-md" 
+                  className="absolute inset-0 bg-[#7C2D12] rounded-full -z-10 blur-xl font-bold" 
                 />
                 <motion.div 
-                  animate={{ scale: [1, 1.5, 1], opacity: [0.2, 0, 0.2] }}
+                  animate={{ scale: [1, 1.6, 1], opacity: [0.15, 0, 0.15] }}
                   transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0 border-2 border-[#7C2D12] rounded-full -z-10" 
+                  className="absolute inset-0 border-2 border-[#7C2D12]/20 rounded-full -z-10" 
                 />
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1, duration: 1 }}
+                  className="absolute -bottom-16 whitespace-nowrap text-[11px] font-bold tracking-[0.4em] text-[#7C2D12]/60 uppercase"
+                >
+                  Tap to unveil
+                </motion.div>
               </motion.button>
             </div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* 2. Main Invitation Content */}
+      {/* 2. Main Invitation Content (Dark Theme After Opening) */}
       <div className={`transition-opacity duration-1000 ${isOpen ? 'opacity-100' : 'opacity-0'} ${!isOpen ? 'hidden' : 'block'}`}>
         
+        {/* Floating Controls */}
+        <div className="fixed top-6 right-6 z-40 flex items-center gap-4">
+          <button 
+            onClick={() => setIsMuted(!isMuted)}
+            className="w-12 h-12 bg-white/5 backdrop-blur-md rounded-full flex items-center justify-center text-amber-200 border border-white/10 hover:bg-white/10 transition-colors shadow-2xl"
+          >
+            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Global Particles / Bokeh for Dark Theme */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          {/* Animated Gradient Glows */}
+          <motion.div 
+            animate={{ 
+              scale: [1, 1.2, 1],
+              opacity: [0.1, 0.2, 0.1],
+              x: [-20, 20, -20],
+              y: [-20, 20, -20]
+            }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-amber-900/20 blur-[120px]"
+          />
+          <motion.div 
+            animate={{ 
+              scale: [1, 1.3, 1],
+              opacity: [0.05, 0.15, 0.05],
+              x: [20, -20, 20],
+              y: [20, -20, 20]
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute bottom-[-10%] right-[-10%] w-[70%] h-[70%] rounded-full bg-rose-900/10 blur-[120px]"
+          />
+
+          {/* Sparkles */}
+          {[...Array(40)].map((_, i) => (
+            <motion.div
+              key={i}
+              initial={{ 
+                x: Math.random() * 100 + "%", 
+                y: Math.random() * 100 + "%",
+                opacity: Math.random() * 0.4,
+                scale: Math.random() * 0.5 + 0.2
+              }}
+              animate={{ 
+                y: ["0%", "-10%", "100%"],
+                opacity: [0, 0.4, 0],
+                rotate: 360
+              }}
+              transition={{ 
+                duration: Math.random() * 20 + 20, 
+                repeat: Infinity, 
+                ease: "linear",
+                delay: Math.random() * -40
+              }}
+              className="absolute w-1 h-1 bg-amber-200 rounded-full blur-[0.5px]"
+            />
+          ))}
+        </div>
         {/* Floating Audio Controls */}
         <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-3">
           <button 
@@ -163,13 +297,13 @@ export default function App() {
 
         {/* Hero Section */}
         <Section className="relative pt-20 pb-0 flex flex-col items-center text-center">
-          <div className="absolute top-0 left-0 w-full h-80 bg-gradient-to-b from-[#EADED2]/40 to-transparent -z-10" />
+          <div className="absolute top-0 left-0 w-full h-80 bg-gradient-to-b from-amber-900/10 to-transparent -z-10" />
           
           <div className="mb-10 w-full max-w-[420px] px-4">
              <div className="relative inline-block">
-                <div className="w-8 h-px bg-[#7C2D12] absolute -left-12 top-1/2" />
-                <div className="w-8 h-px bg-[#7C2D12] absolute -right-12 top-1/2" />
-                <span className="text-xs uppercase tracking-[0.4em] text-[#7C2D12] font-bold">The Wedding Invite</span>
+                <div className="w-8 h-px bg-amber-400 absolute -left-12 top-1/2" />
+                <div className="w-8 h-px bg-amber-400 absolute -right-12 top-1/2" />
+                <span className="text-xs uppercase tracking-[0.4em] text-amber-400 font-bold">The Wedding Invite</span>
              </div>
           </div>
 
@@ -197,48 +331,48 @@ export default function App() {
         {/* Blessing Section */}
         <Section className="text-center max-w-lg mx-auto">
           <div className="mb-8 flex justify-center items-center gap-2">
-             <div className="w-1.5 h-1.5 rounded-full bg-[#7C2D12]" />
-             <div className="w-2.5 h-2.5 rounded-full border border-[#7C2D12]" />
-             <div className="w-1.5 h-1.5 rounded-full bg-[#7C2D12]" />
+             <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+             <div className="w-2.5 h-2.5 rounded-full border border-amber-400" />
+             <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
           </div>
-          <div className="text-sm font-serif italic text-gray-600 leading-relaxed mb-6 px-10">
+          <div className="text-sm font-serif italic text-amber-100/70 leading-relaxed mb-6 px-10">
             "With the beatific blessings of our ancestors, we joyfully invite you to celebrate our beloved grandson's wedding."
           </div>
-          <h2 className="text-lg font-bold tracking-[0.2em] text-[#7C2D12] uppercase">Forever Begins Here</h2>
+          <h2 className="text-lg font-bold tracking-[0.2em] text-amber-400 uppercase">Forever Begins Here</h2>
         </Section>
 
         {/* Groom & Bride Profiles */}
-        <Section className="space-y-16 py-16 bg-white/30">
+        <Section className="space-y-16 py-16 bg-white/5 backdrop-blur-sm">
           {/* Groom */}
           <div className="flex flex-col items-center">
             <div className="relative group">
-               <div className="absolute inset-0 bg-[#7C2D12]/10 rounded-full scale-110 blur-xl group-hover:bg-[#7C2D12]/20 transition-colors" />
-               <div className="relative w-48 h-48 rounded-full overflow-hidden border-4 border-white shadow-xl mb-6">
+               <div className="absolute inset-0 bg-amber-400/10 rounded-full scale-110 blur-xl group-hover:bg-amber-400/20 transition-colors" />
+               <div className="relative w-48 h-48 rounded-full overflow-hidden border-4 border-[#2D1B16] shadow-xl mb-6">
                  <img src="https://images.unsplash.com/photo-1548142813-c348350df52b?auto=format&fit=crop&q=80" className="w-full h-full object-cover" alt="Groom" />
                </div>
             </div>
-            <h3 className="text-2xl font-serif mb-2 italic">Simranjeet Singh Arora</h3>
-            <p className="text-[11px] text-gray-500 uppercase tracking-widest text-center leading-loose">
+            <h3 className="text-2xl font-serif mb-2 italic text-amber-100">Simranjeet Singh Arora</h3>
+            <p className="text-[11px] text-amber-100/40 uppercase tracking-widest text-center leading-loose">
               (S/O Harvinder Singh Arora <br /> & Smt. Simranjeet Kaur)
             </p>
           </div>
 
           <div className="flex justify-center items-center gap-4">
-             <div className="h-px w-12 bg-gray-200" />
-             <span className="text-5xl font-serif italic text-[#7C2D12]/20">&</span>
-             <div className="h-px w-12 bg-gray-200" />
+             <div className="h-px w-12 bg-white/10" />
+             <span className="text-5xl font-serif italic text-amber-400/20">&</span>
+             <div className="h-px w-12 bg-white/10" />
           </div>
 
           {/* Bride */}
           <div className="flex flex-col items-center">
              <div className="relative group">
-                <div className="absolute inset-0 bg-[#7C2D12]/10 rounded-full scale-110 blur-xl group-hover:bg-[#7C2D12]/20 transition-colors" />
-                <div className="relative w-48 h-48 rounded-full overflow-hidden border-4 border-white shadow-xl mb-6">
+                <div className="absolute inset-0 bg-amber-400/10 rounded-full scale-110 blur-xl group-hover:bg-amber-400/20 transition-colors" />
+                <div className="relative w-48 h-48 rounded-full overflow-hidden border-4 border-[#2D1B16] shadow-xl mb-6">
                   <img src="https://images.unsplash.com/photo-1595776613215-fe04b78de7d0?auto=format&fit=crop&q=80" className="w-full h-full object-cover" alt="Bride" />
                 </div>
              </div>
-            <h3 className="text-2xl font-serif mb-2 italic">Rashmeet Kaur Groover</h3>
-            <p className="text-[11px] text-gray-500 uppercase tracking-widest text-center leading-loose">
+            <h3 className="text-2xl font-serif mb-2 italic text-amber-100">Rashmeet Kaur Groover</h3>
+            <p className="text-[11px] text-amber-100/40 uppercase tracking-widest text-center leading-loose">
               (D/O Ravinder Singh Groover <br /> & Smt. Harjas Kaur)
             </p>
           </div>
@@ -275,55 +409,55 @@ export default function App() {
         <Section className="space-y-12">
           <div className="text-center mb-16 pt-12">
             <div className="flex justify-center mb-4">
-               <Sparkles size={24} className="text-[#7C2D12]/30" />
+               <Sparkles size={24} className="text-amber-400/30" />
             </div>
-            <h2 className="text-2xl font-bold tracking-[0.2em] uppercase text-gray-700">Bless us with your presence</h2>
+            <h2 className="text-2xl font-bold tracking-[0.2em] uppercase text-amber-100">Bless us with your presence</h2>
           </div>
 
           {/* Wedding Card */}
-          <div className="bg-white rounded-[48px] p-12 text-center shadow-sm border border-gray-100 flex flex-col items-center group hover:shadow-xl transition-shadow duration-500">
-            <div className="w-16 h-16 bg-[#FCF9F3] rounded-3xl flex items-center justify-center text-[#7C2D12] mb-8 ring-1 ring-[#7C2D12]/10 group-hover:rotate-12 transition-transform">
+          <div className="bg-[#2D1B16] rounded-[48px] p-12 text-center shadow-2xl border border-white/10 flex flex-col items-center group hover:shadow-amber-900/20 transition-shadow duration-500">
+            <div className="w-16 h-16 bg-[#1A0F0B] rounded-3xl flex items-center justify-center text-amber-400 mb-8 ring-1 ring-amber-400/20 group-hover:rotate-12 transition-transform">
                <Calendar size={32} strokeWidth={1.2} />
             </div>
-            <h3 className="text-xl font-bold uppercase tracking-widest mb-2 italic">Wedding Ceremony</h3>
-            <p className="text-[10px] text-gray-400 mb-10 uppercase tracking-[0.3em] font-medium">(Anand Karaj)</p>
+            <h3 className="text-xl font-bold uppercase tracking-widest mb-2 italic text-amber-100">Wedding Ceremony</h3>
+            <p className="text-[10px] text-amber-100/40 mb-10 uppercase tracking-[0.3em] font-medium">(Anand Karaj)</p>
             
             <div className="space-y-6 mb-12">
               <div className="flex flex-col items-center">
-                <p className="text-2xl font-serif mb-2">4th April, 2026</p>
-                <div className="flex items-center justify-center gap-2 py-1.5 px-4 bg-[#7C2D12]/5 rounded-full border border-[#7C2D12]/10">
-                   <Clock size={14} className="text-[#7C2D12]" />
-                   <span className="text-[12px] font-bold text-[#7C2D12] uppercase tracking-wider">11:00 AM</span>
+                <p className="text-2xl font-serif mb-2 text-amber-100">4th April, 2026</p>
+                <div className="flex items-center justify-center gap-2 py-1.5 px-4 bg-amber-400/10 rounded-full border border-amber-400/20">
+                   <Clock size={14} className="text-amber-400" />
+                   <span className="text-[12px] font-bold text-amber-400 uppercase tracking-wider">11:00 AM</span>
                 </div>
               </div>
-              <p className="text-sm text-gray-500 leading-relaxed font-medium">Gurudwara Sahib, <br /> Sector-34, Chandigarh</p>
+              <p className="text-sm text-amber-100/60 leading-relaxed font-medium">Gurudwara Sahib, <br /> Sector-34, Chandigarh</p>
             </div>
 
-            <button className="flex items-center gap-3 px-8 py-4 bg-[#7C2D12] text-white rounded-full text-[11px] font-bold uppercase tracking-[0.2em] shadow-xl shadow-[#7C2D12]/20 hover:scale-105 active:scale-95 transition-all">
+            <button className="flex items-center gap-3 px-8 py-4 bg-amber-600 text-white rounded-full text-[11px] font-bold uppercase tracking-[0.2em] shadow-xl shadow-amber-900/40 hover:scale-105 active:scale-95 transition-all">
               Get Directions <MapPin size={16} />
             </button>
           </div>
 
           {/* Reception Card */}
-          <div className="bg-white rounded-[48px] p-12 text-center shadow-sm border border-gray-100 flex flex-col items-center group hover:shadow-xl transition-shadow duration-500">
-            <div className="w-16 h-16 bg-[#FCF9F3] rounded-3xl flex items-center justify-center text-[#7C2D12] mb-8 ring-1 ring-[#7C2D12]/10 group-hover:-rotate-12 transition-transform">
+          <div className="bg-[#2D1B16] rounded-[48px] p-12 text-center shadow-2xl border border-white/10 flex flex-col items-center group hover:shadow-amber-900/20 transition-shadow duration-500">
+            <div className="w-16 h-16 bg-[#1A0F0B] rounded-3xl flex items-center justify-center text-amber-400 mb-8 ring-1 ring-amber-400/20 group-hover:-rotate-12 transition-transform">
                <span className="text-2xl font-serif">宴</span>
             </div>
-            <h3 className="text-xl font-bold uppercase tracking-widest mb-2 italic">Reception Party</h3>
-            <p className="text-[10px] text-gray-400 mb-10 uppercase tracking-[0.3em] font-medium">(Celebration Dinner)</p>
+            <h3 className="text-xl font-bold uppercase tracking-widest mb-2 italic text-amber-100">Reception Party</h3>
+            <p className="text-[10px] text-amber-100/40 mb-10 uppercase tracking-[0.3em] font-medium">(Celebration Dinner)</p>
             
             <div className="space-y-6 mb-12">
               <div className="flex flex-col items-center">
-                <p className="text-2xl font-serif mb-2">5th April, 2026</p>
-                <div className="flex items-center justify-center gap-2 py-1.5 px-4 bg-[#7C2D12]/5 rounded-full border border-[#7C2D12]/10">
-                   <Clock size={14} className="text-[#7C2D12]" />
-                   <span className="text-[12px] font-bold text-[#7C2D12] uppercase tracking-wider">07:00 PM onwards</span>
+                <p className="text-2xl font-serif mb-2 text-amber-100">5th April, 2026</p>
+                <div className="flex items-center justify-center gap-2 py-1.5 px-4 bg-amber-400/10 rounded-full border border-amber-400/20">
+                   <Clock size={14} className="text-amber-400" />
+                   <span className="text-[12px] font-bold text-amber-400 uppercase tracking-wider">07:00 PM onwards</span>
                 </div>
               </div>
-              <p className="text-sm text-gray-500 leading-relaxed font-medium">Oatiram Bhavan, <br /> Industrial Area, Chandigarh</p>
+              <p className="text-sm text-amber-100/60 leading-relaxed font-medium">Oatiram Bhavan, <br /> Industrial Area, Chandigarh</p>
             </div>
 
-            <button className="flex items-center gap-3 px-8 py-4 border-2 border-[#7C2D12] text-[#7C2D12] rounded-full text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-[#7C2D12] hover:text-white transition-all duration-300">
+            <button className="flex items-center gap-3 px-8 py-4 border-2 border-amber-400 text-amber-400 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-amber-400 hover:text-[#1A0F0B] transition-all duration-300">
               Get Directions <MapPin size={16} />
             </button>
           </div>
@@ -347,22 +481,22 @@ export default function App() {
         </Section>
 
         {/* Footer */}
-        <footer className="py-24 px-6 text-center bg-[#FCF9F3]">
+        <footer className="py-24 px-6 text-center bg-[#0D0806]">
           <div className="max-w-xs mx-auto mb-16">
             <motion.div 
                animate={{ scale: [1, 1.1, 1] }}
                transition={{ duration: 3, repeat: Infinity }}
-               className="w-16 h-16 bg-[#7C2D12] rounded-full flex items-center justify-center text-white mx-auto mb-10 shadow-xl shadow-[#7C2D12]/20"
+               className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center text-white mx-auto mb-10 shadow-xl shadow-amber-900/40"
             >
               <Heart size={24} className="fill-current" />
             </motion.div>
-            <div className="text-lg text-gray-700 italic font-serif leading-relaxed px-4">
+            <div className="text-lg text-amber-100/80 italic font-serif leading-relaxed px-4">
               "We're excited to share that we're getting married! Your presence would mean the world to us."
             </div>
-            <div className="mt-8 flex justify-center items-center gap-4 opacity-30">
-               <div className="h-px w-8 bg-black" />
-               <Smartphone size={16} />
-               <div className="h-px w-8 bg-black" />
+            <div className="mt-8 flex justify-center items-center gap-4 opacity-20">
+               <div className="h-px w-8 bg-amber-100" />
+               <Smartphone size={16} className="text-amber-100" />
+               <div className="h-px w-8 bg-amber-100" />
             </div>
           </div>
 
