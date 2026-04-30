@@ -17,7 +17,8 @@ import {
   ChevronDown,
   Sparkles,
   Volume2,
-  VolumeX
+  VolumeX,
+  Flower2
 } from 'lucide-react';
 
 // --- Components ---
@@ -119,6 +120,37 @@ export default function App() {
               </defs>
             </svg>
 
+            {/* Global Falling Elements for Splash */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {[...Array(30)].map((_, i) => (
+                <motion.div
+                  key={`splash-falling-${i}`}
+                  initial={{ 
+                    x: Math.random() * 100 + "%", 
+                    y: -100,
+                    opacity: 0,
+                    rotate: Math.random() * 360,
+                    scale: Math.random() * 0.4 + 0.4
+                  }}
+                  animate={{ 
+                    y: "115vh",
+                    opacity: [0, 0.3, 0.3, 0],
+                    rotate: Math.random() * 720,
+                    x: (Math.random() - 0.5) * 100 + (Math.random() * 100) + "%"
+                  }}
+                  transition={{ 
+                    duration: Math.random() * 8 + 8, 
+                    repeat: Infinity, 
+                    ease: "linear",
+                    delay: Math.random() * -15
+                  }}
+                  className="absolute text-[#7C2D12]/20"
+                >
+                  {i % 3 === 0 ? <Flower2 size={32} /> : <Heart size={28} className="fill-current" />}
+                </motion.div>
+              ))}
+            </div>
+
             {/* Top curtain */}
             <motion.div 
               key="top-curtain"
@@ -137,9 +169,7 @@ export default function App() {
                   background: 'linear-gradient(180deg, #F3E5D8 0%, #FAF7F2 100%)' 
                 }}
               />
-              <div className="relative z-20 flex flex-col items-center mb-24 opacity-30">
-                <span className="text-7xl font-serif text-[#7C2D12]">ॐ</span>
-              </div>
+              
             </motion.div>
 
             {/* Bottom curtain */}
@@ -228,15 +258,17 @@ export default function App() {
         
         {/* Floating Controls */}
         <div className="fixed top-6 right-6 z-40 flex items-center gap-4">
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => setIsMuted(!isMuted)}
             className="w-12 h-12 bg-white/5 backdrop-blur-md rounded-full flex items-center justify-center text-amber-200 border border-white/10 hover:bg-white/10 transition-colors shadow-2xl"
           >
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-          </button>
+          </motion.button>
         </div>
-
-        {/* Global Particles / Bokeh for Dark Theme */}
+        
+        {/* Global Particles / Bokeh / Falling Elements for Dark Theme */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
           {/* Animated Gradient Glows */}
           <motion.div 
@@ -259,6 +291,88 @@ export default function App() {
             transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
             className="absolute bottom-[-10%] right-[-10%] w-[70%] h-[70%] rounded-full bg-rose-900/10 blur-[120px]"
           />
+
+          {/* Top Left & Right Large Ornamental Clusters */}
+          <div className="absolute top-0 left-0 w-full h-full flex justify-between px-4 pt-4 opacity-20">
+            <motion.div 
+              animate={{ rotate: [0, 5, 0] }} 
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="flex gap-2"
+            >
+              <Heart size={80} className="fill-current text-rose-300" />
+              <Flower2 size={60} className="text-amber-300 mt-10 -ml-4" />
+            </motion.div>
+            <motion.div 
+              animate={{ rotate: [0, -5, 0] }} 
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              className="flex gap-2"
+            >
+              <Flower2 size={60} className="text-amber-300 mt-10 -mr-4" />
+              <Heart size={80} className="fill-current text-rose-300" />
+            </motion.div>
+          </div>
+
+          {/* Bobbing Hearts (Up and Down) - Scattered everywhere */}
+          {[...Array(20)].map((_, i) => (
+            <motion.div
+              key={`bobbing-${i}`}
+              initial={{ 
+                x: Math.random() * 100 + "%", 
+                y: Math.random() * 100 + "%",
+                opacity: 0,
+                scale: Math.random() * 0.4 + 0.3
+              }}
+              animate={{ 
+                y: [0, -40, 0],
+                opacity: [0, 0.4, 0]
+              }}
+              transition={{ 
+                y: {
+                  duration: Math.random() * 3 + 2, 
+                  repeat: Infinity, 
+                  ease: "easeInOut"
+                },
+                opacity: {
+                  duration: Math.random() * 4 + 3,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                },
+                delay: Math.random() * -10
+              }}
+              className="absolute text-rose-400/20"
+            >
+              <Heart size={40} className="fill-current" />
+            </motion.div>
+          ))}
+
+          {/* Dense Falling Hearts and Flowers - Rain Effect (Larger Sizes) */}
+          {[...Array(80)].map((_, i) => (
+            <motion.div
+              key={`falling-${i}`}
+              initial={{ 
+                x: Math.random() * 100 + "%", 
+                y: -100,
+                opacity: 0,
+                rotate: Math.random() * 360,
+                scale: Math.random() * 0.4 + 0.6
+              }}
+              animate={{ 
+                y: "115vh",
+                opacity: [0, 0.5, 0.5, 0],
+                rotate: Math.random() * 1080,
+                x: (Math.random() - 0.5) * 150 + (Math.random() * 100) + "%"
+              }}
+              transition={{ 
+                duration: Math.random() * 10 + 6, 
+                repeat: Infinity, 
+                ease: "linear",
+                delay: Math.random() * -30
+              }}
+              className="absolute text-rose-400/30"
+            >
+              {i % 4 === 0 ? <Flower2 size={72} /> : <Heart size={64} className="fill-current" />}
+            </motion.div>
+          ))}
 
           {/* Sparkles */}
           {[...Array(40)].map((_, i) => (
@@ -287,12 +401,14 @@ export default function App() {
         </div>
         {/* Floating Audio Controls */}
         <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-3">
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => setIsPlaying(!isPlaying)}
             className="w-10 h-10 bg-white/90 backdrop-blur shadow-lg rounded-full flex items-center justify-center text-[#7C2D12] border border-[#7C2D12]/20"
           >
             {isPlaying ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
-          </button>
+          </motion.button>
         </div>
 
         {/* Hero Section */}
@@ -394,9 +510,12 @@ export default function App() {
             <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" alt="Pre-wedding" />
             <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-20 h-20 bg-white/95 rounded-full flex items-center justify-center text-[#7C2D12] shadow-2xl group-hover:scale-110 transition-transform ring-4 ring-[#7C2D12]/10">
+              <motion.div 
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-20 h-20 bg-white/95 rounded-full flex items-center justify-center text-[#7C2D12] shadow-2xl group-hover:scale-110 transition-transform ring-4 ring-[#7C2D12]/10">
                 <Play size={28} className="fill-current ml-1" />
-              </div>
+              </motion.div>
             </div>
             <div className="absolute bottom-4 left-4 right-4 py-2 px-4 bg-white/90 backdrop-blur rounded-2xl flex items-center justify-between">
                <span className="text-[10px] uppercase tracking-widest font-bold text-gray-500">Watch our story</span>
@@ -433,9 +552,12 @@ export default function App() {
               <p className="text-sm text-amber-100/60 leading-relaxed font-medium">Gurudwara Sahib, <br /> Sector-34, Chandigarh</p>
             </div>
 
-            <button className="flex items-center gap-3 px-8 py-4 bg-amber-600 text-white rounded-full text-[11px] font-bold uppercase tracking-[0.2em] shadow-xl shadow-amber-900/40 hover:scale-105 active:scale-95 transition-all">
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-3 px-8 py-4 bg-amber-600 text-white rounded-full text-[11px] font-bold uppercase tracking-[0.2em] shadow-xl shadow-amber-900/40 transition-all">
               Get Directions <MapPin size={16} />
-            </button>
+            </motion.button>
           </div>
 
           {/* Reception Card */}
@@ -457,9 +579,12 @@ export default function App() {
               <p className="text-sm text-amber-100/60 leading-relaxed font-medium">Oatiram Bhavan, <br /> Industrial Area, Chandigarh</p>
             </div>
 
-            <button className="flex items-center gap-3 px-8 py-4 border-2 border-amber-400 text-amber-400 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-amber-400 hover:text-[#1A0F0B] transition-all duration-300">
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-3 px-8 py-4 border-2 border-amber-400 text-amber-400 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-amber-400 hover:text-[#1A0F0B] transition-all duration-300">
               Get Directions <MapPin size={16} />
-            </button>
+            </motion.button>
           </div>
         </Section>
 
@@ -475,7 +600,10 @@ export default function App() {
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7C2D12] mb-1">Interactive Map</p>
                   <p className="text-[10px] text-gray-400 font-medium font-sans">Pinch or use two fingers to move map to explore venue</p>
                </div>
-               <button className="text-[10px] uppercase tracking-widest font-bold text-[#7C2D12] mt-2 underline">Open in Google Maps</button>
+               <motion.button 
+                 whileHover={{ scale: 1.1, color: "#1A0F0B" }}
+                 whileTap={{ scale: 0.95 }}
+                 className="text-[10px] uppercase tracking-widest font-bold text-[#7C2D12] mt-2 underline">Open in Google Maps</motion.button>
             </div>
           </div>
         </Section>
@@ -502,14 +630,21 @@ export default function App() {
 
           <div className="flex flex-col items-center gap-8">
             <div className="flex gap-8">
-               <Instagram size={22} className="text-gray-300 cursor-pointer hover:text-[#7C2D12] transition-colors" />
-               <div className="w-px h-6 bg-gray-200" />
-               <Share2 size={22} className="text-gray-300 cursor-pointer hover:text-[#7C2D12] transition-colors" />
+               <motion.div whileHover={{ scale: 1.2, rotate: 5 }} whileTap={{ scale: 0.9 }}>
+                 <Instagram size={22} className="text-gray-300 cursor-pointer hover:text-amber-400 transition-colors" />
+               </motion.div>
+               <div className="w-px h-6 bg-white/10" />
+               <motion.div whileHover={{ scale: 1.2, rotate: -5 }} whileTap={{ scale: 0.9 }}>
+                 <Share2 size={22} className="text-gray-300 cursor-pointer hover:text-amber-400 transition-colors" />
+               </motion.div>
             </div>
             
             <div className="space-y-4">
                <p className="text-[10px] uppercase tracking-[0.4em] text-gray-400 font-bold opacity-60 italic">Designed with Love by Aamantran</p>
-               <button className="text-[9px] uppercase tracking-[0.3em] text-[#7C2D12] font-black border border-[#7C2D12]/20 px-4 py-1.5 rounded-full hover:bg-[#7C2D12] hover:text-white transition-all">Create yours</button>
+               <motion.button 
+                 whileHover={{ scale: 1.05 }}
+                 whileTap={{ scale: 0.95 }}
+                 className="text-[9px] uppercase tracking-[0.3em] text-amber-400 font-black border border-amber-400/20 px-4 py-1.5 rounded-full hover:bg-amber-400 hover:text-black transition-all">Create yours</motion.button>
             </div>
           </div>
         </footer>
